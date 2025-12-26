@@ -2,6 +2,7 @@ package sumdu.edu.ua.core.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import sumdu.edu.ua.core.domain.Book;
 import sumdu.edu.ua.core.port.CatalogRepositoryPort;
 
@@ -63,6 +64,7 @@ public class BookService {
      * @return the created book
      * @throws IllegalArgumentException if validation fails
      */
+    @Transactional
     public Book addBook(String title, String author, int pubYear) {
         validateBookFields(title, author, pubYear);
         return bookRepo.add(title.trim(), author.trim(), pubYear);
@@ -75,6 +77,7 @@ public class BookService {
      * @return the book, or null if not found
      * @throws IllegalArgumentException if bookId is invalid
      */
+    @Transactional(readOnly = true)
     public Book findById(long id) {
         validateBookId(id);
         return bookRepo.findById(id);

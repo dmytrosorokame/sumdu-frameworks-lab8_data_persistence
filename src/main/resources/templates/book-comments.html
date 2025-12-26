@@ -120,6 +120,10 @@
             font-weight: bold;
             color: #007bff;
             font-size: 16px;
+            text-decoration: none;
+        }
+        .comment-author:hover {
+            text-decoration: underline;
         }
         .comment-date {
             font-size: 0.85em;
@@ -197,7 +201,7 @@
         <li th:each="comment : ${comments}" class="comment-item">
             <div class="comment-header">
                 <div>
-                    <span class="comment-author" th:text="${comment.author}">Author</span>
+                    <a th:href="@{/users/{id}/comments(id=${comment.userId})}" class="comment-author" th:text="${comment.author}">Author</a>
                     <span class="comment-date" th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2024 12:00</span>
                 </div>
                 <form method="post" th:action="@{/books/{id}(id=${book.id})}" style="display:inline; padding:0; margin:0; background:none; box-shadow:none;">

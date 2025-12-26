@@ -2,27 +2,26 @@ package sumdu.edu.ua.core.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import sumdu.edu.ua.core.domain.Comment;
 import sumdu.edu.ua.core.port.CommentRepositoryPort;
+import sumdu.edu.ua.persistence.entity.CommentEntity;
+import sumdu.edu.ua.persistence.repository.CommentRepository;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.stream.Collectors;
 
-/**
- * Service class for comment business logic.
- * 
- * Business rules:
- * - A comment can be deleted only within 24 hours from its creation.
- * - Comment fields (author, text) must not be empty.
- * - Book ID must be valid (greater than 0).
- */
 @Service
 public class CommentService {
     private final CommentRepositoryPort repo;
+    private final CommentRepository commentRepository;
 
     @Autowired
-    public CommentService(CommentRepositoryPort repo) {
+    public CommentService(CommentRepositoryPort repo, CommentRepository commentRepository) {
         this.repo = repo;
+        this.commentRepository = commentRepository;
     }
 
     /**
@@ -53,6 +52,7 @@ public class CommentService {
      * @param text the comment text
      * @throws IllegalArgumentException if validation fails
      */
+    @Transactional
     public void addComment(long bookId, String author, String text) {
         validateCommentFields(bookId, author, text);
         repo.add(bookId, author.trim(), text.trim());
@@ -65,6 +65,7 @@ public class CommentService {
      * @param commentId the comment ID
      * @throws IllegalStateException if the comment was not found or is older than 24 hours
      */
+    @Transactional
     public void delete(long bookId, long commentId) {
         Comment comment = repo.findById(bookId, commentId);
         if (comment == null) {
@@ -81,5 +82,21 @@ public class CommentService {
         }
 
         repo.delete(bookId, commentId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Comment> getCommentsByUser(Long userId) {
+        List<CommentEntity> entities = commentRepository.findByUserId(userId);
+        return entities.stream()
+            .map(e -> new Comment(
+                e.getId(),
+                e.getBook().getId(),
+                e.getUser().getId(),
+                e.getBook().getTitle(),
+                e.getUser().getUsername(),
+                e.getText(),
+                e.getCreatedAt()
+            ))
+            .collect(Collectors.toList());
     }
 }
